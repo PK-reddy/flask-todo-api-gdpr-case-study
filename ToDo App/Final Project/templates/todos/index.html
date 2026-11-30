@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-end mb-3">
+    <div>
+      <h1 class="h4 mb-1">Tasks</h1>
+    </div>
+
+    <form class="d-flex gap-2" method="get" action="{{ url_for('todos_index') }}">
+      <input class="form-control" name="q" value="{{ q }}" placeholder="Search title..." />
+      <select class="form-select" name="status">
+        <option value="all" {{ "selected" if status=="all" else "" }}>All</option>
+        <option value="active" {{ "selected" if status=="active" else "" }}>Active</option>
+        <option value="completed" {{ "selected" if status=="completed" else "" }}>Completed</option>
+      </select>
+      <button class="btn btn-outline-secondary" type="submit">Apply</button>
+    </form>
+  </div>
+
+  {% if todos|length == 0 %}
+    <div class="alert alert-info">No tasks found.</div>
+  {% else %}
+    <div class="card app-card shadow-sm">
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 40px;">Done</th>
+              <th>Title</th>
+              <th style="width: 140px;">Due</th>
+              <th style="width: 260px;" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in todos %}
+              {% set overdue = (t.due_date and t.due_date < today and not t.is_completed) %}
+              <tr class="{{ 'row-overdue' if overdue else '' }}">
+                <td>
+                  <form method="post" action="{{ url_for('todos_toggle', todo_id=t.id, status=status, q=q) }}">
+                    <button class="btn btn-sm {{ 'btn-success' if t.is_completed else 'btn-outline-secondary' }}" type="submit">
+                      {{ "✓" if t.is_completed else " " }}
+                    </button>
+                  </form>
+                </td>
+
+                <td>
+                  <div class="fw-semibold {{ 'text-decoration-line-through text-muted' if t.is_completed else '' }}">
+                    {{ t.title }}
+                  </div>
+                  {% if t.description %}
+                    <div class="text-muted small">{{ t.description }}</div>
+                  {% endif %}
+                </td>
+
+                <td class="text-muted">
+                  {{ t.due_date.strftime("%Y-%m-%d") if t.due_date else "-" }}
+                  {% if overdue %}
+                    <span class="badge text-bg-danger ms-1">Overdue</span>
+                  {% endif %}
+                </td>
+
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('todos_detail', todo_id=t.id) }}">View</a>
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('todos_edit', todo_id=t.id) }}">Edit</a>
+
+                  <form class="d-inline" method="post" action="{{ url_for('todos_delete', todo_id=t.id) }}"
+                        data-confirm="Delete this task?">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

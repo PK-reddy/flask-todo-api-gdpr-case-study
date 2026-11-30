@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}New Task{% endblock %}
+
+{% block content %}
+  <div class="card app-card shadow-sm">
+    <div class="card-body">
+      <h1 class="h5 mb-3">Create a new task</h1>
+
+      <form method="post">
+        {% include "todos/_form.html" %}
+        <div class="mt-4 d-flex gap-2">
+          <button class="btn btn-primary" type="submit">Create</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('todos_index') }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
